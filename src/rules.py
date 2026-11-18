@@ -19,7 +19,7 @@ def next_target_day(target_day, weeks_ahead):
 def dates_for(watch):
     """Return the list of dates to check for one watch"""
     if "dates" in watch:
-        return watch["dates"]
+        return [days for days in watch["dates"] if days  >= date.today().isoformat()] 
     day_number = DAYS.index(watch['days'].lower())
     return next_target_day(day_number, watch["weeks_ahead"])
 
