@@ -12,6 +12,8 @@ def get_slots_sevenrooms(venue_id, party_size, start_date):
         "party_size": party_size,
         "start_date": start_date,
         "num_days": 1,
+        "time_slot": "12:00",
+        "halo_size_interval" : 64,
         "channel": "SEVENROOMS_WIDGET"
     }
     sevenrooms_response = requests.get(SEVENROOMS_API_URL, params = sevenrooms_params, timeout = TIMEOUT)

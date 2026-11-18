@@ -1,9 +1,9 @@
 {
   "party_size": 2,
   "watch_list": [
-    {"name": "ardfern", "venue_id": "ardfern","platform": "sevenrooms", "days": "sunday", "weeks_ahead": 5, "from": "12:00", "to": "14:00"},
-    {"name": "eleanore","venue_id": "eleanore","platform": "sevenrooms", "dates": ["2026-11-20"], "from": "18:00", "to": "19:00"},
-    {"name": "noto","venue_id": "notouk","platform": "sevenrooms", "dates": ["2026-11-20"], "from": "18:00", "to": "19:00"}
+    {"name": "ardfern", "venue_id": "ardfern","platform": "sevenrooms", "days": "sunday", "weeks_ahead": 5, "from": "11:00", "to": "14:00"},
+    {"name": "eleanore","venue_id": "eleanore","platform": "sevenrooms", "dates": ["2026-11-20"], "from": "17:00", "to": "19:00"},
+    {"name": "noto","venue_id": "notouk","platform": "sevenrooms", "dates": ["2026-11-20"], "from": "17:00", "to": "19:00"}
 
   ],
   "check_every_minutes": 15
