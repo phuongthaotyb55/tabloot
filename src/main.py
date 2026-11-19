@@ -6,9 +6,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG_FILE = ROOT/"config.json"
+SENT_FILE = ROOT/"seen"/"sent.json"
 
 with open(CONFIG_FILE) as f:
     config = json.load(f)
+
+def load_sent():
+    if not SENT_FILE.exists():
+        return set()
+    with open(SENT_FILE) as f:
+        return {tuple(item) for item in json.load(f)} # a list of lists -> a set of tuples (JSON has no tuples/sets )
 
 for watch in config["watch_list"]:
     for d in dates_for(watch):
