@@ -2,7 +2,9 @@ import requests
 from datetime import timedelta
 
 SEVENROOMS_API_URL = "https://www.sevenrooms.com/api-yoa/availability/ng/widget/range"
-RESIDIARY_API_URL = "https://www.dishcult.com/api/dishcult/getRestaurantAvailabilityForDateRange"
+NEM_API_URL ="https://vietnemuk.com/api/bookings/slots"
+#RESIDIARY_API_URL = "https://www.dishcult.com/api/dishcult/getRestaurantAvailabilityForDateRange"
+
 TIMEOUT = 10
 
 def get_slots_sevenrooms(venue_id, party_size, start_date):
@@ -31,3 +33,25 @@ def get_slots_sevenrooms(venue_id, party_size, start_date):
                     "cancellation_policy": slot.get("cancellation_policy","unknown")
                 })
     return slots
+
+
+def get_slots_nem(seating, party_size, start_date):
+    nem_params = {
+        "party_size": party_size,
+        "dates": start_date,
+        "seating": seating
+    }
+
+    nem_response = requests.get(NEM_API_URL, params = nem_params, timeout= TIMEOUT)
+    nem_response.raise_for_status()
+    nem_data = nem_response.json()
+    slots = nem_data.get('slots', [])
+
+    slots_list = []
+    for slot in slots:
+        if slot['available']:
+            slots_list.append({
+                "time": slot['time'],
+            })
+    return slots_list
+    
