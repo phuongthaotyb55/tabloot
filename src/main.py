@@ -8,5 +8,10 @@ with open("config.json") as f:
 for watch in config["watch_list"]:
     for d in dates_for(watch):
         slots = get_slots_sevenrooms(venue_id= watch["venue_id"], party_size=config["party_size"], start_date=d)
-        good = in_window(slots, watch["from"], watch["to"])
-        print(watch["name"], d, good)
+        good_slots = in_window(slots, watch["from"], watch["to"])
+        if good_slots: 
+            print("-", watch["name"].upper(), ":", d)
+            print(" ",[(s['time'], s['area']) for s in good_slots])
+            print(" ","Duration:", good_slots[0]['duration'])
+            print(" ","Cancellation Policy:", good_slots[0]['cancellation_policy'],"\n")
+
