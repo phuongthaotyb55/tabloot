@@ -1,8 +1,8 @@
 import json
-from platforms import get_slots_sevenrooms, get_slots_nem
-from rules import in_window, dates_for
+
 from notify import send
 from pathlib import Path
+from core import find_slots
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG_PATH = ROOT/"config.json"
@@ -25,15 +25,7 @@ def save_sent(sent_file):
 sent_file = load_sent()
 for watch in config["watch_list"]:
     try:
-        for d in dates_for(watch):
-            if watch['platform'] == "sevenrooms":
-                slots = get_slots_sevenrooms(venue_id= watch["venue_id"], party_size=config["party_size"], start_date=d)
-            elif watch['platform'] == "nem":
-                slots = get_slots_nem(seating = watch["seating"], party_size= config["party_size"], start_date= d)
-            else:
-                continue
-
-            good_slots = in_window(slots, watch["from"], watch["to"])
+        for d, good_slots in find_slots(watch, config["party_size"]).items():
             new_slots = [s for s in good_slots if (watch["name"],str(d), s["time"]) not in sent_file]
             if new_slots: 
                 times = ", ".join(f"{s['time']} ({s['area']})" for s in new_slots)
