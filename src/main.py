@@ -13,7 +13,7 @@ with open(CONFIG_PATH) as f:
     config = json.load(f)
 
 def load_sent():
-    if not SENT_PATH.exists():
+    if not SENT_PATH.exists() or SENT_PATH.stat().st_size == 0:
         return set()
     with open(SENT_PATH) as f:
         return {tuple(item) for item in json.load(f)} # a list of lists -> a set of tuples (JSON has no tuples/sets )
