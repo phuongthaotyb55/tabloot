@@ -1,5 +1,5 @@
 import json
-from platforms import get_slots_sevenrooms
+from platforms import get_slots_sevenrooms, get_slots_nem
 from rules import in_window, dates_for
 
 with open("config.json") as f:
@@ -7,7 +7,13 @@ with open("config.json") as f:
 
 for watch in config["watch_list"]:
     for d in dates_for(watch):
-        slots = get_slots_sevenrooms(venue_id= watch["venue_id"], party_size=config["party_size"], start_date=d)
+        if watch['platform'] == "sevenrooms":
+            slots = get_slots_sevenrooms(venue_id= watch["venue_id"], party_size=config["party_size"], start_date=d)
+        elif watch['platform'] == "nem":
+            slots = get_slots_nem(seating = watch["seating"], party_size= config["party_size"], start_date= d)
+        else:
+            continue
+
         good_slots = in_window(slots, watch["from"], watch["to"])
         if good_slots: 
             print("-", watch["name"].upper(), ":", d)

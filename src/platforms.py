@@ -52,6 +52,9 @@ def get_slots_nem(seating, party_size, start_date):
         if slot['available']:
             slots_list.append({
                 "time": slot['time'],
+                "duration": slot.get("duration","unknown"),
+                "area": slot.get("public_time_slot_description", "unknown"),
+                "cancellation_policy": slot.get("cancellation_policy","unknown")
             })
     return slots_list
     
