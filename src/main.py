@@ -1,8 +1,13 @@
 import json
 from platforms import get_slots_sevenrooms, get_slots_nem
 from rules import in_window, dates_for
+from notify import send
+from pathlib import Path
 
-with open("config.json") as f:
+ROOT = Path(__file__).resolve().parent.parent
+CONFIG_FILE = ROOT/"config.json"
+
+with open(CONFIG_FILE) as f:
     config = json.load(f)
 
 for watch in config["watch_list"]:
@@ -16,8 +21,12 @@ for watch in config["watch_list"]:
 
         good_slots = in_window(slots, watch["from"], watch["to"])
         if good_slots: 
-            print("-", watch["name"].upper(), ":", d)
-            print(" ",[(s['time'], s['area']) for s in good_slots])
-            print(" ","Duration:", good_slots[0]['duration'])
-            print(" ","Cancellation Policy:", good_slots[0]['cancellation_policy'],"\n")
+            times = ", ".join(f"{s['time']} ({s['area']})" for s in good_slots)
+            body = (
+                f"{d}: {times}\n"
+                f"Duration: {good_slots[0]['duration']}\n"
+                f"Cancellation: {good_slots[0]['cancellation_policy']}"
+            )
+            send(body, title=f"Table at {watch['name']}", priority="high", tags=["fork_and_knife"])
+
 
