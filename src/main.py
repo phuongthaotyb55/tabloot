@@ -1,6 +1,6 @@
 import json
 
-from notify import send
+from notify import send_ntfy
 from pathlib import Path
 from core import find_slots
 
@@ -34,7 +34,7 @@ for watch in config["watch_list"]:
                     f"Duration: {new_slots[0]['duration']}\n"
                     f"Cancellation: {new_slots[0]['cancellation_policy']}"
                 )
-                send(body, title=f"Table at {watch['name']}", priority="high", tags=["fork_and_knife"])
+                send_ntfy(body, title=f"Table at {watch['name']}", priority="high", tags=["fork_and_knife"])
 
                 for s in new_slots: # store new_slots into sent_file after POST to ntfy succesfully
                     sent_file.add((watch["name"], str(d), s["time"]))
