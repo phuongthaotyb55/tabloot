@@ -55,6 +55,7 @@ with get_connection() as conn:
             """
             INSERT INTO watches (user_id, venue_id, party_size, time_from, time_to, dates, weekday, weeks_ahead)
             VALUES (%s,%s,%s,%s,%s,%s,%s,%s)
+            ON CONFLICT (user_id, venue_id, time_from, time_to, dates, weekday) DO UPDATE SET party_size  = EXCLUDED.party_size, week_ahead= EXCLUDED.week_ahead
             RETURNING id
             """,
             (user_id,venue_id, config["party_size"], watch["from"], watch["to"], dates, weekday, watch.get("weeks_ahead"))

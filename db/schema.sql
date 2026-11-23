@@ -32,7 +32,9 @@ CREATE TABLE watches(
     CHECK (
        (dates IS NOT NULL AND cardinality(dates) > 0 AND weekday IS NULL AND weeks_ahead IS NULL)   -- cardinality(): counts no. of items inside one array 
     OR (dates IS NULL AND weekday IS NOT NULL AND weeks_ahead IS NOT NULL)  --
-    )
+    ),
+
+    UNIQUE NULLS NOT DISTINCT (user_id, venue_id,time_from, time_to, dates, weekday)
     
 );
 
