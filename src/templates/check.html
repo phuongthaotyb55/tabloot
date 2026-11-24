@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+
+<form method="get" action="/check">
+  
+    <label>Restaurant
+    <select name="venue_id">
+      {% for v in venues %}
+        <option value="{{ v.id }}"
+          {% if request.args.get('venue_id') == v.id|string %} selected{% endif %}>
+          {{ v.name }}
+        </option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <label>Date
+    <input type="date" name="date" value="{{ request.args.get('date', '') }}" required>
+  </label>
+
+  <label>From
+    <input type="time" name="time_from" value="{{ request.args.get('time_from', '') }}" required>
+  </label>
+
+  <label>To
+    <input type="time" name="time_to" value="{{ request.args.get('time_to', '') }}" required>
+  </label>
+
+  <label>Party size
+    <input type="number" name="party_size" min="1" max="20"
+           value="{{ request.args.get('party_size', 2) }}" required>
+  </label>
+
+  <label>Seating preference
+    <select name="seating">
+      {% set chosen = request.args.get('seating', 'any') %}
+      {% for value, text in [('any', 'No preference'), ('bench', 'Bench table'), ('table', 'Table'), ('bar', 'Bar counter')] %}
+        <option value="{{ value }}" {% if chosen == value %}selected{% endif %}>{{ text }}</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <button type="submit">Check now</button>
+</form>
+
+{% if error %}
+  <p class="error">{{ error }}</p>
+{% endif %}
+
+{% if slots is not none %}
+  <ul>
+    {% for s in slots %}
+      <li>
+        {{ s.time }} : {{ s.area }}
+        
+        {% if s.duration and s.duration != 'unknown' %} 
+            {{ s.duration }} minutes
+        {% endif %}
+        
+      </li>
+    {% else %}
+      <li>No available table found!</li>
+    {% endfor %}
+  </ul>
+{% endif %}
+
+{% endblock %}
