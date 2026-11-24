@@ -2,10 +2,68 @@ import os
 import psycopg
 from psycopg.rows import dict_row
 from dotenv import load_dotenv
+from rules import DAYS
 
 load_dotenv()
 DATABASE_URL = os.getenv("DATABASE_URL")
 
 
 def get_connection():
-    return psycopg.connect(DATABASE_URL, row_factory=dict_row)
+    return psycopg.connect(DATABASE_URL, row_factory=dict_row) # Return the factory that build each row as dict i.e row["id"], if row_factory = namedtuple_row -> row[0] 
+
+def row_to_watch(row):
+    watch = {
+        "watch_id":   row["watch_id"],
+        "name":       row["venue_name"],
+        "platform":   row["platform"],
+        "from":       row["time_from"].strftime("%H:%M"),          # datetime.time(17, 0) -> "17:00"
+        "to":         row["time_to"].strftime("%H:%M"),
+        "party_size": row["party_size"],
+        "email":      row["email"],
+        "user_name":  row["user_name"],
+    }
+
+
+    if row["platform"] == "sevenrooms":
+        watch["venue_id"] = row["external_id"]
+    elif row["platform"] == "nem":
+        watch["venue_id"] = "seating"
+
+
+    if row["dates"] is not None:
+        watch["dates"] = [d.strftime("%Y-%m-%d") for d in row["dates"]]        # [date(2026,11,20)] -> ["2026-11-20"]
+    else:
+        watch["days"] = DAYS[row["days"]]         # 6 -> "sunday"
+        watch["weeks_ahead"] = row["weeks_ahead"]
+
+    return watch
+
+
+def get_active_watches():
+    with get_connection() as conn:
+        rows = conn.execute(
+            """
+            SELECT 
+                w.id AS watch_id,
+                v.name AS venue_name,
+                v.platform,
+                w.time_from,
+                w.time_to,
+                w.party_size,
+                u.email,
+                u.name AS user_name,
+                w.dates,
+                w.weekday AS days,
+                w.weeks_ahead,
+                v.external_id
+
+            FROM watches AS  w 
+            LEFT JOIN users AS u 
+                ON w.user_id = u.id 
+            LEFT JOIN venues AS v 
+                ON v.id = w.venue_id 
+            WHERE w.active = True
+            ORDER BY w.dates;
+            """
+        ).fetchall() # .fetchall() returns a list a rows; if nothing matches, return empty list []
+    return [row_to_watch(r) for r in rows]
