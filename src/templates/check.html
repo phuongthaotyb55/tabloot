@@ -51,10 +51,10 @@
   <ul>
     {% for s in slots %}
       <li>
-        {{ s.time }} : {{ s.area }}
+        Slot: {{ s.time }} - Area: {{ s.area }} 
         
         {% if s.duration and s.duration != 'unknown' %} 
-            {{ s.duration }} minutes
+            - Duration: {{ s.duration }} minutes
         {% endif %}
         
       </li>

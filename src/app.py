@@ -1,12 +1,74 @@
-from flask import Flask
+from datetime import date
+from flask import Flask, render_template, request
+
+from core import find_slots
+from db import get_venues
 
 app = Flask(__name__)
 
 
 @app.route("/")
 def home():
-    return "Table-alert-bot 🍴"
+    return render_template("check.html", venues=get_venues(), slots=None, error=None)
+
+
+@app.route("/check")
+def check():
+    venues = get_venues()
+
+    def show_error(message):
+        return render_template("check.html", venues=venues, slots=None, error=message)
+
+    venues_by_id = {str(v["id"]): v for v in venues}
+    venue = venues_by_id.get(request.args.get("venue_id"))
+    if venue is None:
+        return show_error("Please pick a restaurant.")
+
+    watch_date = request.args.get("date")
+    if watch_date is None:
+        return show_error("Please pick a date")
+    try:
+        date_formatted = date.fromisoformat(watch_date)
+    except ValueError:
+        return show_error("That date is not valid!!")
+    if date_formatted < date.today():
+        return show_error("Please pick a date not in the past")
+
+    time_from = request.args.get("time_from")
+    time_to = request.args.get("time_to")
+    if not time_from or not time_to:
+        return show_error("Please pick both a start and an end time.")
+    if time_from >= time_to:
+        return show_error("'To' time must be later than the 'From' time.")
+    
+    try:
+        party_size = int(request.args.get("party_size"))
+    except (TypeError, ValueError):
+        return show_error("Party size must be a number")
+    if party_size is None:
+        return show_error("Please select how many people.")
+    if not 1 <= party_size <=20:
+        return show_error("Please pick a party size between 1 and 20")
+
+    watch = {
+        "name": venue["name"],
+        "platform": venue["platform"],
+        "external_id": venue["external_id"],
+        "dates": [watch_date],
+        "from": time_from,
+        "to": time_to,
+    }
+
+
+    try:
+        result = find_slots(watch, party_size)
+    except Exception as e:
+        return show_error(f"Couldn't reach {venue['name']}: {e}")
+
+    slots = result.get(watch_date, [])
+
+    return render_template("check.html", venues=venues, slots=slots, error=None)
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=True, port = 8000)
