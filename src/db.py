@@ -24,18 +24,13 @@ def row_to_watch(row):
     }
 
 
-    if row["platform"] == "sevenrooms":
-        watch["venue_id"] = row["external_id"]
-    elif row["platform"] == "nem":
-        watch["venue_id"] = "seating"
-
+    watch["external_id"] = row["external_id"]
 
     if row["dates"] is not None:
         watch["dates"] = [d.strftime("%Y-%m-%d") for d in row["dates"]]        # [date(2026,11,20)] -> ["2026-11-20"]
     else:
         watch["days"] = DAYS[row["days"]]         # 6 -> "sunday"
         watch["weeks_ahead"] = row["weeks_ahead"]
-
     return watch
 
 
@@ -67,3 +62,14 @@ def get_active_watches():
             """
         ).fetchall() # .fetchall() returns a list a rows; if nothing matches, return empty list []
     return [row_to_watch(r) for r in rows]
+
+def get_venues():
+    with get_connection() as conn:
+        venues_list = conn.execute(
+            """
+            SELECT *
+            FROM venues
+            ORDER BY name;
+            """
+        ).fetchall()
+        return venues_list

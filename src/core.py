@@ -5,9 +5,9 @@ from rules import in_window, dates_for
 def get_slots(watch, party_size, d):
     """Fetch all bookable slots for one watch on one date."""
     if watch["platform"] == "sevenrooms":
-        return get_slots_sevenrooms(venue_id=watch["venue_id"], party_size=party_size, start_date=d)
+        return get_slots_sevenrooms(venue_id=watch["external_id"], party_size=party_size, start_date=d)
     if watch["platform"] == "nem":
-        return get_slots_nem(seating=watch["seating"], party_size=party_size, start_date=d)
+        return get_slots_nem(seating=watch["external_id"], party_size=party_size, start_date=d)
     raise ValueError(f"Unknown platform: {watch['platform']}")
 
 
