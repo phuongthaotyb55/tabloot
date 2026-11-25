@@ -120,3 +120,15 @@ def get_user_watches(user_id):
             (user_id,),
         ).fetchall()
         return [row_to_watch(r) for r in user_watches]
+
+def delete_watch(watch_id, user_id):
+    with get_connection() as conn:
+        deleted_watch = conn.execute(
+            """
+            DELETE FROM watches
+            WHERE id = %s AND user_id = %s 
+            """,
+            (watch_id, user_id)
+        ) 
+        return deleted_watch.rowcount # 1 = deleted, 0 = no such watch for this user
+    
