@@ -31,7 +31,7 @@ with get_connection() as conn:
         RETURNING id
         """,
         (MY_NAME, MY_EMAIL, secrets.token_urlsafe(16)),
-    ).fetchone()["id"]
+    ).fetchone()["id"] # .fetchone() return one row; if nothing matches, returns None
 
 
     for watch in config["watch_list"]:
@@ -55,10 +55,11 @@ with get_connection() as conn:
             """
             INSERT INTO watches (user_id, venue_id, party_size, time_from, time_to, dates, weekday, weeks_ahead)
             VALUES (%s,%s,%s,%s,%s,%s,%s,%s)
-            ON CONFLICT (user_id, venue_id, time_from, time_to, dates, weekday) DO UPDATE SET party_size  = EXCLUDED.party_size, week_ahead= EXCLUDED.week_ahead
+            ON CONFLICT (user_id, venue_id, time_from, time_to, dates, weekday) DO UPDATE SET party_size  = EXCLUDED.party_size, weeks_ahead = EXCLUDED.weeks_ahead
             RETURNING id
             """,
-            (user_id,venue_id, config["party_size"], watch["from"], watch["to"], dates, weekday, watch.get("weeks_ahead"))
+            (user_id,venue_id, config["party_size"], watch["time_from"], watch["time_to"], dates, weekday, watch.get("weeks_ahead"))
         ).fetchone()["id"]
 
 print ("Seeded")
+

@@ -16,7 +16,7 @@ def find_slots(watch, party_size):
     Dates with no matching slots are left out."""
     results = {}
     for d in dates_for(watch):
-        good_slots = in_window(get_slots(watch, party_size, d), watch["from"], watch["to"])
+        good_slots = in_window(get_slots(watch, party_size, d), watch["time_from"], watch["time_to"])
         if good_slots:
             results[str(d)] = good_slots
     return results

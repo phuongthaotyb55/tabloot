@@ -55,8 +55,8 @@ def check():
         "platform": venue["platform"],
         "external_id": venue["external_id"],
         "dates": [watch_date],
-        "from": time_from,
-        "to": time_to,
+        "time_from": time_from,
+        "time_to": time_to,
     }
 
 

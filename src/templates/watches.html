@@ -1,18 +1,17 @@
 {% extends "base.html" %}
 {% block content %}
 
-<form method="get" action="/check">
-    <h1> My watches </h1>
+
+    <h2> My watches </h2>
       <ul>
         {% for w in watches %}
           <li> 
-            {{w.name}} : {{w.time_from}} - {{w.time_to}} . {{party_size}}
+            {{w.name}} : {{w.time_from}} - {{w.time_to}} . {{w.party_size}} people
 
             {% if w.dates != "unknown" %}
                 {{w.dates | join(", ")}}
-            {% endif %}
-            {% if w.days != "unknown" and w.weeks_ahead != "unknown" %}
-                {{w.days}} + {{w.weeks_ahead}}
+            {% else %}
+                every {{ w.days }} for {{ w.weeks_ahead }} weeks
             {% endif %}
           </li>
         {% else %}

@@ -16,8 +16,8 @@ def row_to_watch(row):
         "watch_id":   row["watch_id"],
         "name":       row["venue_name"],
         "platform":   row["platform"],
-        "from":       row["time_from"].strftime("%H:%M"),          # datetime.time(17, 0) -> "17:00"
-        "to":         row["time_to"].strftime("%H:%M"),
+        "time_from":       row["time_from"].strftime("%H:%M"),          # datetime.time(17, 0) -> "17:00"
+        "time_to":         row["time_to"].strftime("%H:%M"),
         "party_size": row["party_size"],
         "email":      row["email"],
         "user_name":  row["user_name"],
