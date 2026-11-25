@@ -1,8 +1,8 @@
 from datetime import date
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, redirect, url_for
 
 from core import find_slots
-from db import get_venues, get_active_watches, get_dev_user, get_user_watches
+from db import get_venues, get_active_watches, get_dev_user, get_user_watches, delete_watch
 
 app = Flask(__name__)
 
@@ -69,10 +69,19 @@ def check():
 
     return render_template("check.html", venues=venues, slots=slots, error=None)
 
+
 @app.route("/watches")
 def watches():
     user = get_dev_user()
-    return render_template("watches.html", watches = get_user_watches(user_id = user["id"]))
+    return render_template("watches.html", watches=get_user_watches(user_id=user["id"]))
+
+
+@app.route("/watches/<int:watch_id>/delete", methods=["POST"])
+def delete_this_watch(watch_id):
+    user = get_dev_user()
+    delete_watch(watch_id, user["id"])
+    return redirect(url_for("watches"))
+
 
 if __name__ == "__main__":
     app.run(debug=True, port = 8000)
