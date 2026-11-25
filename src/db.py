@@ -131,4 +131,15 @@ def delete_watch(watch_id, user_id):
             (watch_id, user_id)
         ) 
         return deleted_watch.rowcount # 1 = deleted, 0 = no such watch for this user
-    
+
+def set_watch_active(watch_id, user_id, active):
+    with get_connection() as conn:
+        activated_watch = conn.execute(
+            """
+            UPDATE watches 
+            SET active = %s
+            WHERE id = %s AND user_id = %s
+            """,
+            (active, watch_id, user_id)
+        )
+        return activated_watch.rowcount

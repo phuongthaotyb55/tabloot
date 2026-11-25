@@ -2,7 +2,7 @@ from datetime import date
 from flask import Flask, render_template, request, redirect, url_for
 
 from core import find_slots
-from db import get_venues, get_active_watches, get_dev_user, get_user_watches, delete_watch
+from db import get_venues, get_active_watches, get_dev_user, get_user_watches, delete_watch, set_watch_active
 
 app = Flask(__name__)
 
@@ -82,6 +82,12 @@ def delete_this_watch(watch_id):
     delete_watch(watch_id, user["id"])
     return redirect(url_for("watches"))
 
+@app.route("/watches/<int:watch_id>/toggle", methods = ["POST"])
+def toggle_watch(watch_id):
+    user = get_dev_user()
+    active = request.form.get("active") == "true" # Turns the text form sends into Python True/False
+    set_watch_active(watch_id, user_id = user["id"], active = active)
+    return  redirect(url_for("watches"))
 
 if __name__ == "__main__":
     app.run(debug=True, port = 8000)

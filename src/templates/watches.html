@@ -22,6 +22,11 @@
             <button>Delete</button>
           </form>
           
+          <form method = "post"  action = "{{url_for('toggle_watch', watch_id = w.watch_id) }}"
+                style="display:inline">
+                <input type ="hidden" name="active"value="{{ 'false' if w.active else 'true' }}" >
+            <button>{{"Pause" if w.active else "Unpaused"}}</button>
+          </form>
           </li>
         {% else %}
           <li>No watch yet!</li>
