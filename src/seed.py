@@ -4,12 +4,16 @@ from db import get_connection
 import secrets
 from rules import DAYS
 from datetime import date
+import os
+from dotenv import load_dotenv
 
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG_PATH = ROOT/"config.json"
-MY_NAME = "kaylie"
-MY_EMAIL = "you@example.com"
+DEV_NAME = "kaylie"
+
+load_dotenv()
+DEV_USER_GMAIL = os.getenv("DEV_USER_GMAIL")
 
 with open(CONFIG_PATH) as f:
     config = json.load(f)
@@ -30,7 +34,7 @@ with get_connection() as conn:
         ON CONFLICT (email) DO UPDATE SET name = EXCLUDED.name
         RETURNING id
         """,
-        (MY_NAME, MY_EMAIL, secrets.token_urlsafe(16)),
+        (DEV_NAME, DEV_USER_GMAIL, secrets.token_urlsafe(16)),
     ).fetchone()["id"] # .fetchone() return one row; if nothing matches, returns None
 
 

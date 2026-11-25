@@ -6,7 +6,7 @@ from rules import DAYS
 
 load_dotenv()
 DATABASE_URL = os.getenv("DATABASE_URL")
-
+DEV_USER_GMAIL  = os.getenv("DEV_USER_GMAIL")
 
 def get_connection():
     return psycopg.connect(DATABASE_URL, row_factory=dict_row) # Return the factory that build each row as dict i.e row["id"], if row_factory = namedtuple_row -> row[0] 
@@ -73,3 +73,19 @@ def get_venues():
             """
         ).fetchall()
         return venues_list
+
+def get_dev_user():
+    with get_connection() as conn:
+        user = conn.execute(
+            """
+            SELECT 
+                id,
+                name
+            FROM users
+            WHERE email = %s
+            """,
+            (DEV_USER_GMAIL ,), 
+        ).fetchone()
+        if user is None:
+            raise RuntimeError("No user with email DEV_USER_EMAIL")
+        return user
