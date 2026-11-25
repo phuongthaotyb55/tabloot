@@ -16,11 +16,12 @@ def row_to_watch(row):
         "watch_id":   row["watch_id"],
         "name":       row["venue_name"],
         "platform":   row["platform"],
-        "time_from":       row["time_from"].strftime("%H:%M"),          # datetime.time(17, 0) -> "17:00"
-        "time_to":         row["time_to"].strftime("%H:%M"),
+        "time_from":  row["time_from"].strftime("%H:%M"),          # datetime.time(17, 0) -> "17:00"
+        "time_to":    row["time_to"].strftime("%H:%M"),
         "party_size": row["party_size"],
         "email":      row["email"],
         "user_name":  row["user_name"],
+        "active":     row["active"],
     }
 
 
@@ -50,8 +51,8 @@ def get_active_watches():
                 w.dates,
                 w.weekday AS days,
                 w.weeks_ahead,
-                v.external_id
-
+                v.external_id,
+                w.active
             FROM watches AS  w 
             LEFT JOIN users AS u 
                 ON w.user_id = u.id 
@@ -87,5 +88,35 @@ def get_dev_user():
             (DEV_USER_GMAIL ,), 
         ).fetchone()
         if user is None:
-            raise RuntimeError("No user with email DEV_USER_EMAIL")
+            raise RuntimeError("No user with email DEV_USER_GMAIL")
         return user
+
+def get_user_watches(user_id):
+    with get_connection() as conn:
+        user_watches = conn.execute(
+            """
+            SELECT 
+                w.id AS watch_id,
+                v.name AS venue_name,
+                v.platform,
+                w.time_from,
+                w.time_to,
+                w.party_size,
+                u.email,
+                u.name AS user_name,
+                w.dates,
+                w.weekday AS days,
+                w.weeks_ahead,
+                v.external_id,
+                w.active 
+            FROM watches AS  w 
+            LEFT JOIN users AS u 
+                ON w.user_id = u.id 
+            LEFT JOIN venues AS v 
+                ON v.id = w.venue_id 
+            WHERE w.user_id = %s
+            ORDER BY w.dates;
+            """,
+            (user_id,),
+        ).fetchall()
+        return [row_to_watch(r) for r in user_watches]
