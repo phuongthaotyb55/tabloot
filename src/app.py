@@ -2,7 +2,7 @@ from datetime import date
 from flask import Flask, render_template, request
 
 from core import find_slots
-from db import get_venues
+from db import get_venues, get_active_watches
 
 app = Flask(__name__)
 
@@ -69,6 +69,9 @@ def check():
 
     return render_template("check.html", venues=venues, slots=slots, error=None)
 
+@app.route("/watches")
+def watches():
+    return render_template("watches.html", watches = get_active_watches())
 
 if __name__ == "__main__":
     app.run(debug=True, port = 8000)

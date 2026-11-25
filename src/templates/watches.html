@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+
+<form method="get" action="/check">
+    <h1> My watches </h1>
+      <ul>
+        {% for w in watches %}
+          <li> 
+            {{w.name}} : {{w.time_from}} - {{w.time_to}} . {{party_size}}
+
+            {% if w.dates != "unknown" %}
+                {{w.dates | join(", ")}}
+            {% endif %}
+            {% if w.days != "unknown" and w.weeks_ahead != "unknown" %}
+                {{w.days}} + {{w.weeks_ahead}}
+            {% endif %}
+          </li>
+        {% else %}
+          <li>No watch yet!</li>
+        {% endfor %}
+      </ul>
+    
+
+{% endblock %}
