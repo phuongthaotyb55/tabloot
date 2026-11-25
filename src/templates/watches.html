@@ -9,9 +9,12 @@
             {{w.name}} : {{w.time_from}} - {{w.time_to}} . {{w.party_size}} people
 
             {% if w.dates != "unknown" %}
-                {{w.dates | join(", ")}}
+              {{w.dates | join(", ")}}
             {% else %}
-                every {{ w.days }} for {{ w.weeks_ahead }} weeks
+              every {{ w.days }} for {{ w.weeks_ahead }} weeks
+            {% endif %}
+            {% if not w.active %} 
+              <-- paused 
             {% endif %}
           </li>
         {% else %}
