@@ -12,6 +12,10 @@
 </head>
 <body>
   <h1>🍴 Table Alert Bot</h1>
+  <nav>
+    <a href="{{ url_for('home') }}"> Home page</a> ·
+    <a href="{{ url_for('watches') }}">My watches</a>
+  </nav>
   {% block content %}{% endblock %}
 </body>
 </html>
