@@ -143,3 +143,15 @@ def set_watch_active(watch_id, user_id, active):
             (active, watch_id, user_id)
         )
         return activated_watch.rowcount
+
+def add_watch(user_id, venue_id, party_size, time_from, time_to, dates, weekday, weeks_ahead):
+    with get_connection() as conn:
+        added_watch = conn.execute(
+            """
+            INSERT INTO watches (user_id, venue_id, party_size, time_from, time_to, dates, weekday, weeks_ahead)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+            RETURNING id
+            """,
+            (user_id, venue_id, party_size, time_from,time_to,  dates,weekday, weeks_ahead)
+        ).fetchone()["id"]
+        return added_watch
