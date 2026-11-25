@@ -24,7 +24,7 @@
           
           <form method = "post"  action = "{{url_for('toggle_watch', watch_id = w.watch_id) }}"
                 style="display:inline">
-                <input type ="hidden" name="active"value="{{ 'false' if w.active else 'true' }}" >
+                <input type ="hidden" name="active" value="{{ 'false' if w.active else 'true' }}" >
             <button>{{"Pause" if w.active else "Unpaused"}}</button>
           </form>
           </li>
@@ -32,6 +32,38 @@
           <li>No watch yet!</li>
         {% endfor %}
       </ul>
-    
+
+    <h2>Add a watch</h2>
+      <form method="post" action="{{ url_for('add_watch_route') }}">
+          <label>Restaurant
+          <select name="venue_id">
+            {% for v in venues %}
+              <option value="{{ v.id }}"> {{ v.name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <label>From
+          <input type="time" name="time_from" required>
+        </label>
+
+        <label>To
+          <input type="time" name="time_to" required>
+        </label>
+
+        <label>Party size
+          <input type="number" name="party_size" min="1" max="20" value =2 required>
+        </label>
+
+
+        <label>Dates
+          <input type="date" name="dates">
+          <input type="date" name="dates">
+          <input type="date" name="dates">
+        </label>
+
+
+          <button>Add watch</button>
+        </form>
 
 {% endblock %}
