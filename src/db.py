@@ -155,3 +155,34 @@ def add_watch(user_id, venue_id, party_size, time_from, time_to, dates, weekday,
             (user_id, venue_id, party_size, time_from,time_to,  dates,weekday, weeks_ahead)
         ).fetchone()["id"]
         return added_watch
+
+def get_user_by_token(token):
+    with get_connection() as conn:
+        user_by_token = conn.execute(
+            """
+            SELECT 
+                id,
+                name,
+                email
+            FROM users
+            WHERE token = %s
+
+            """,
+            (token,)
+        ).fetchone()
+        return user_by_token
+    
+def get_user_by_id(user_id):
+    with get_connection() as conn:
+        user_by_id = conn.execute(
+            """
+            SELECT 
+                id,
+                name,
+                email
+            FROM users
+            WHERE id = %s
+            """,
+            (user_id,)
+        ).fetchone()
+        return user_by_id
