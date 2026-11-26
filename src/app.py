@@ -1,12 +1,20 @@
-from datetime import date
-from flask import Flask, render_template, request, redirect, url_for, flash
+from datetime import date, timedelta
+from flask import Flask, render_template, request, redirect, url_for, flash, session, abort
 from rules import DAYS
 from core import find_slots
-from db import get_venues, get_active_watches, get_dev_user, get_user_watches, delete_watch, set_watch_active, add_watch
+from db import get_venues, get_active_watches, get_user_watches, delete_watch, set_watch_active, add_watch, get_user_by_id, get_user_by_token
 import os
+
 
 app = Flask(__name__)
 app.secret_key = os.getenv("FLASK_SECRET_KEY")
+app.permanent_session_lifetime = timedelta(days=90) # Set the login to last 3 months
+
+def current_user():
+    user_id = session.get("user_id")
+    if user_id is None:
+        return None
+    return get_user_by_id(user_id)
 
 @app.route("/")
 def home():
@@ -73,26 +81,34 @@ def check():
 
 @app.route("/watches")
 def watches():
-    user = get_dev_user()
+    user = current_user()
+    if user is None:
+        return redirect(url_for("no_access"))
     return render_template("watches.html", watches=get_user_watches(user_id=user["id"]),  venues=get_venues(), days = DAYS)
 
 
 @app.route("/watches/<int:watch_id>/delete", methods=["POST"])
 def delete_this_watch(watch_id):
-    user = get_dev_user()
+    user = current_user()
+    if user is None:
+        return redirect(url_for("no_access"))
     delete_watch(watch_id, user["id"])
     return redirect(url_for("watches"))
 
 @app.route("/watches/<int:watch_id>/toggle", methods = ["POST"])
 def toggle_watch(watch_id):
-    user = get_dev_user()
+    user = current_user()
+    if user is None:
+        return redirect(url_for("no_access"))
     active = request.form.get("active") == "true" # Turns the text form sends into Python True/False
     set_watch_active(watch_id, user_id = user["id"], active = active)
     return  redirect(url_for("watches"))
 
 @app.route("/watches", methods=["POST"])
 def add_watch_route():
-    user = get_dev_user()
+    user = current_user()
+    if user is None:
+        return redirect(url_for("no_access"))
     venues = get_venues()
     
 
@@ -158,6 +174,20 @@ def add_watch_route():
     flash(f"[WATCH ADDED] {venue['name']}: {time_from}–{time_to}, {when}, {party_size} people", "success")
 
     return redirect(url_for("watches"))
+
+@app.route("/u/<token>")
+def login_with_link(token):
+    user = get_user_by_token(token)
+    if user is None:
+        abort(404)                     
+    session["user_id"] = user["id"]     # remember this browser = this user
+    session.permanent = True            # keep it after the browser closes
+    flash(f"Hi {user['name']} 👋", "success")
+    return redirect(url_for("watches"))
+
+@app.route("/no-access")
+def no_access():
+    return render_template("no_access.html"), 403
 
 if __name__ == "__main__":
     app.run(debug=True, port = 8000)
