@@ -55,13 +55,42 @@
           <input type="number" name="party_size" min="1" max="20" value="{{ request.form.get('party_size', 2) }}" required>
         </label>
 
+        <fieldset>
+          <legend>When</legend>
 
-        <label>Dates
-          {% set old_dates = request.form.getlist('dates') %}
-          {% for i in range(3) %}
-          <input type="date" name="dates" value = "{{old_dates[i] if  i < old_dates|length else ''}}" >
-          {% endfor %}
-        </label>
+          <label>On specific dates
+            <input type="radio" name="mode" value="dates"
+                  {% if request.form.get('mode', 'dates') == 'dates' %}checked{% endif %}>
+          </label>
+    
+          <label>Dates
+            {% set old_dates = request.form.getlist('dates') %}
+            {% for i in range(4) %}
+            <input type="date" name="dates" value = "{{old_dates[i] if  i < old_dates|length else ''}}" >
+            {% endfor %}
+          </label>
+
+          <label>Every week
+            <input type="radio" name="mode" value="weekly"
+                  {% if request.form.get('mode') == 'weekly' %}checked{% endif %}>
+          </label>
+          every
+          <select name="day_index">
+
+            {% for day in days %}
+              <option value="{{ loop.index0 }}"
+                {% if request.form.get('day_index') == loop.index0|string %}selected{% endif %}>
+                {{ day }}
+              </option>
+            {% endfor %}
+            
+          </select>
+
+          for the next
+          <input type="number" name="weeks_ahead" min="1" max="42"
+                value="{{ request.form.get('weeks_ahead', 4) }}"> weeks
+        </fieldset>
+
 
 
           <button>Add watch</button>

@@ -1,6 +1,6 @@
 from datetime import date
 from flask import Flask, render_template, request, redirect, url_for, flash
-
+from rules import DAYS
 from core import find_slots
 from db import get_venues, get_active_watches, get_dev_user, get_user_watches, delete_watch, set_watch_active, add_watch
 import os
@@ -74,7 +74,7 @@ def check():
 @app.route("/watches")
 def watches():
     user = get_dev_user()
-    return render_template("watches.html", watches=get_user_watches(user_id=user["id"]),  venues=get_venues())
+    return render_template("watches.html", watches=get_user_watches(user_id=user["id"]),  venues=get_venues(), days = DAYS)
 
 
 @app.route("/watches/<int:watch_id>/delete", methods=["POST"])
@@ -98,7 +98,7 @@ def add_watch_route():
 
     def fail(message):
         flash(message, "error")
-        return render_template("watches.html", watches=get_user_watches(user_id=user["id"]), venues=venues)
+        return render_template("watches.html", watches=get_user_watches(user_id=user["id"]), venues=venues, days = DAYS)
 
     venues_by_id = {str(v["id"]): v for v in venues}
     venue = venues_by_id.get(request.form.get("venue_id"))
@@ -120,18 +120,43 @@ def add_watch_route():
         return fail("Please pick a party size between 1 and 20.")
 
 
-    dates = [d for d in request.form.getlist("dates") if d]
-    if not dates:
-        return fail("Please pick at least one date.")
-    for d in dates:
-        try:
-            if date.fromisoformat(d) < date.today():
-                return fail(f"{d} is in the past.")
-        except ValueError:
-            return fail(f"{d} is not a valid date.")
+    if request.form.get("mode") == "dates":
+        dates = [d for d in request.form.getlist("dates") if d]
+        if not dates:
+            return fail("Please pick at least one date.")
+        for d in dates:
+            try:
+                if date.fromisoformat(d) < date.today():
+                    return fail(f"{d} is in the past.")
+            except ValueError:
+                    return fail(f"{d} is not a valid date.")
+        day_index, weeks_ahead = None, None
 
-    add_watch(user["id"], venue["id"], party_size, time_from, time_to, dates, None, None)
-    flash(f"[WATCH ADDED] {venue['name']}: {time_from} - {time_to} on {', '.join(dates)} for {party_size} people", "success")
+    elif request.form.get("mode") == "weekly":
+        try:
+            day_index =  int(request.form.get("day_index")) 
+        except (ValueError, TypeError):
+            return fail("Days should be a number ")
+        if not 0 <= day_index <= 6:
+            return fail("Days should be a number between 1 and 6")
+
+        try:
+            weeks_ahead = int(request.form.get("weeks_ahead"))
+        except (ValueError, TypeError):
+            return fail("Weeks_ahead must a number ")
+        if not 1 <= weeks_ahead <= 42:
+            return fail("Weeks_ahead must be a number between 0 and 42")
+        
+        dates = None
+
+    else:
+        return fail("Choose specific dates or every week.")
+
+    add_watch(user["id"], venue["id"], party_size, time_from, time_to, dates, day_index, weeks_ahead)
+    
+    when = ", ".join(dates) if dates else f"every {DAYS[day_index]} for {weeks_ahead} weeks"
+    flash(f"[WATCH ADDED] {venue['name']}: {time_from}–{time_to}, {when}, {party_size} people", "success")
+
     return redirect(url_for("watches"))
 
 if __name__ == "__main__":
