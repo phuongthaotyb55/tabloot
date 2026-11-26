@@ -1,11 +1,12 @@
 from datetime import date
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for, flash
 
 from core import find_slots
-from db import get_venues, get_active_watches, get_dev_user, get_user_watches, delete_watch, set_watch_active
+from db import get_venues, get_active_watches, get_dev_user, get_user_watches, delete_watch, set_watch_active, add_watch
+import os
 
 app = Flask(__name__)
-
+app.secret_key = os.getenv("FLASK_SECRET_KEY")
 
 @app.route("/")
 def home():
@@ -73,7 +74,7 @@ def check():
 @app.route("/watches")
 def watches():
     user = get_dev_user()
-    return render_template("watches.html", watches=get_user_watches(user_id=user["id"]))
+    return render_template("watches.html", watches=get_user_watches(user_id=user["id"]),  venues=get_venues())
 
 
 @app.route("/watches/<int:watch_id>/delete", methods=["POST"])
@@ -88,6 +89,50 @@ def toggle_watch(watch_id):
     active = request.form.get("active") == "true" # Turns the text form sends into Python True/False
     set_watch_active(watch_id, user_id = user["id"], active = active)
     return  redirect(url_for("watches"))
+
+@app.route("/watches", methods=["POST"])
+def add_watch_route():
+    user = get_dev_user()
+    venues = get_venues()
+    
+
+    def fail(message):
+        flash(message, "error")
+        return render_template("watches.html", watches=get_user_watches(user_id=user["id"]), venues=venues)
+
+    venues_by_id = {str(v["id"]): v for v in venues}
+    venue = venues_by_id.get(request.form.get("venue_id"))
+    if venue is None:
+        return fail("Please pick a restaurant.")
+
+    time_from = request.form.get("time_from")
+    time_to = request.form.get("time_to")
+    if not time_from or not time_to:
+        return fail("Please pick both a start and an end time")
+    if time_from >= time_to:
+        return fail("The 'To' time must be later than the 'From' time")
+
+    try:
+        party_size = int(request.form.get("party_size"))
+    except (ValueError, TypeError):
+        return fail("Party size must be a number")
+    if not 1 <= party_size <= 20:
+        return fail("Please pick a party size between 1 and 20.")
+
+
+    dates = [d for d in request.form.getlist("dates") if d]
+    if not dates:
+        return fail("Please pick at least one date.")
+    for d in dates:
+        try:
+            if date.fromisoformat(d) < date.today():
+                return fail(f"{d} is in the past.")
+        except ValueError:
+            return fail(f"{d} is not a valid date.")
+
+    add_watch(user["id"], venue["id"], party_size, time_from, time_to, dates, None, None)
+    flash(f"[WATCH ADDED] {venue['name']}: {time_from} - {time_to} on {', '.join(dates)} for {party_size} people", "success")
+    return redirect(url_for("watches"))
 
 if __name__ == "__main__":
     app.run(debug=True, port = 8000)
