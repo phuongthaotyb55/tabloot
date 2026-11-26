@@ -44,22 +44,23 @@
         </label>
 
         <label>From
-          <input type="time" name="time_from" required>
+          <input type="time" name="time_from" value="{{ request.form.get('time_from', '') }}" required>
         </label>
 
         <label>To
-          <input type="time" name="time_to" required>
+          <input type="time" name="time_to" value="{{ request.form.get('time_to', '') }} "required>
         </label>
 
         <label>Party size
-          <input type="number" name="party_size" min="1" max="20" value =2 required>
+          <input type="number" name="party_size" min="1" max="20" value="{{ request.form.get('party_size', 2) }}" required>
         </label>
 
 
         <label>Dates
-          <input type="date" name="dates">
-          <input type="date" name="dates">
-          <input type="date" name="dates">
+          {% set old_dates = request.form.getlist('dates') %}
+          {% for i in range(3) %}
+          <input type="date" name="dates" value = "{{old_dates[i] if  i < old_dates|length else ''}}" >
+          {% endfor %}
         </label>
 
 
