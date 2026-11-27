@@ -8,9 +8,15 @@
 </head>
 <body>
   <h1>🍴 Table Alert Bot</h1>
+  {% if me %}
   <nav>
     <a href="{{ url_for('home') }}"> Home page</a> ·
     <a href="{{ url_for('watches') }}">My watches</a>
+    Hi {{ me.name }}
+    <form method="post" action="{{ url_for('logout') }}" style="display:inline">
+      <button>Log out</button>
+    </form>
+{% endif %}
   </nav>
   
   {% for category, m in get_flashed_messages(with_categories = true) %}
@@ -20,3 +26,4 @@
   {% block content %}{% endblock %}
 </body>
 </html>
+

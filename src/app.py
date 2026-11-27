@@ -16,13 +16,18 @@ def current_user():
         return None
     return get_user_by_id(user_id)
 
+@app.context_processor
+def inject_user():
+    return {"me": current_user()}
+
 @app.route("/")
 def home():
     return render_template("check.html", venues=get_venues(), slots=None, error=None)
-
+    
 
 @app.route("/check")
 def check():
+    
     venues = get_venues()
 
     def show_error(message):
@@ -188,6 +193,12 @@ def login_with_link(token):
 @app.route("/no-access")
 def no_access():
     return render_template("no_access.html"), 403
+
+@app.route("/logout", methods=["POST"])
+def logout():
+    session.clear()
+    flash("Logged out! Use your link to log in again.", "success")
+    return redirect(url_for("no_access"))
 
 if __name__ == "__main__":
     app.run(debug=True, port = 8000)
