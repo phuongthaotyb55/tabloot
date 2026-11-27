@@ -186,3 +186,31 @@ def get_user_by_id(user_id):
             (user_id,)
         ).fetchone()
         return user_by_id
+
+def get_sent_keys():
+    with get_connection() as conn:
+        sent_key = conn.execute(
+            """
+            SELECT 
+                watch_id,
+                slot_date,
+                slot_time
+            FROM sent
+            """
+        ).fetchall()
+        return {(r["watch_id"], r["slot_date"].isoformat(), r["slot_time"].strftime("%H:%M"))
+                for r in sent_key
+            } # returns set of tuples
+    
+def watch_sent(watch_id, slot_date, slot_time):
+    with get_connection() as conn:
+        sent_watch = conn.execute(
+            """
+            INSERT INTO sent (watch_id, slot_date, slot_time)
+            VALUES (%s,%s,%s)
+            ON CONFLICT (watch_id, slot_date, slot_time) DO NOTHING
+            RETURNING (watch_id, slot_date, slot_time)
+            """,
+            (watch_id, slot_date, slot_time)
+        )
+        return sent_watch.rowcount
