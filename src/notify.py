@@ -15,7 +15,7 @@ TIMEOUT = 10
 
 def send_email(to, subject, body):
     msg = EmailMessage()                       
-    msg["From"] = f"Table Alert Bot <{GMAIL_USER}>"
+    msg["From"] = f"TabLoot <{GMAIL_USER}>"
     msg["To"] = to
     msg["Subject"] = subject
     msg.set_content(body)                    
@@ -43,5 +43,5 @@ def send_email(to, subject, body):
 
 
 if __name__ == "__main__":
-   #send("Test from table-alert-bot", title="Hello", tags=["fork_and_knife"])
-    send_email(DEV_USER_EMAIL, "Test from table-alert-bot", "Email works!!!!")
+   #send("Test from TabLoot", title="Hello", tags=["fork_and_knife"])
+    send_email(DEV_USER_EMAIL, "Test from TabLoot", "Email works!!!!")

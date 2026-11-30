@@ -32,7 +32,7 @@ def main():
             
         body = "\n".join(lines)
         count = sum(len(slots) for watch, d, slots in found)
-        subject = f"🍽 {count} new table(s) found"
+        subject = f"🍽 TabLoot: {count} new table(s) found"
 
         
         try:
