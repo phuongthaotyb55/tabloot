@@ -4,11 +4,16 @@ from rules import DAYS
 from core import find_slots
 from db import get_venues, get_active_watches, get_user_watches, delete_watch, set_watch_active, add_watch, get_user_by_id, get_user_by_token
 import os
+from flask_wtf.csrf import CSRFProtect
 
 
 app = Flask(__name__)
 app.secret_key = os.getenv("FLASK_SECRET_KEY")
 app.permanent_session_lifetime = timedelta(days=90) # Set the login to last 3 months
+
+csrf = CSRFProtect(app)
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SECURE"] = os.getenv("COOKIE_SECURE") == "1"
 
 def current_user():
     user_id = session.get("user_id")

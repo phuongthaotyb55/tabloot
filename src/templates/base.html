@@ -14,6 +14,7 @@
     <a href="{{ url_for('watches') }}">My watches</a>
     Hi {{ me.name }}
     <form method="post" action="{{ url_for('logout') }}" style="display:inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <button>Log out</button>
     </form>
 {% endif %}
