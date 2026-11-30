@@ -6,7 +6,6 @@ from rules import DAYS
 
 load_dotenv()
 DATABASE_URL = os.getenv("DATABASE_URL")
-DEV_USER_GMAIL  = os.getenv("DEV_USER_GMAIL")
 
 def get_connection():
     return psycopg.connect(DATABASE_URL, row_factory=dict_row) # Return the factory that build each row as dict i.e row["id"], if row_factory = namedtuple_row -> row[0] 
@@ -74,22 +73,6 @@ def get_venues():
             """
         ).fetchall()
         return venues_list
-
-def get_dev_user():
-    with get_connection() as conn:
-        user = conn.execute(
-            """
-            SELECT 
-                id,
-                name
-            FROM users
-            WHERE email = %s
-            """,
-            (DEV_USER_GMAIL ,), 
-        ).fetchone()
-        if user is None:
-            raise RuntimeError("No user with email DEV_USER_GMAIL")
-        return user
 
 def get_user_watches(user_id):
     with get_connection() as conn:
@@ -214,3 +197,21 @@ def watch_sent(watch_id, slot_date, slot_time):
             (watch_id, slot_date, slot_time)
         )
         return sent_watch.rowcount
+
+
+#DEV_USER_GMAIL  = os.getenv("DEV_USER_GMAIL")
+# def get_dev_user():
+#     with get_connection() as conn:
+#         user = conn.execute(
+#             """
+#             SELECT 
+#                 id,
+#                 name
+#             FROM users
+#             WHERE email = %s
+#             """,
+#             (DEV_USER_GMAIL ,), 
+#         ).fetchone()
+#         if user is None:
+#             raise RuntimeError("No user with email DEV_USER_GMAIL")
+#         return user
