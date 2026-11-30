@@ -9,7 +9,7 @@ from dotenv import load_dotenv
 
 
 ROOT = Path(__file__).resolve().parent.parent
-CONFIG_PATH = ROOT/"config.json"
+CONFIG_PATH = ROOT/"db"/"seed.json"
 DEV_NAME = "kaylie"
 
 load_dotenv()
