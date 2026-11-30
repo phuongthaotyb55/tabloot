@@ -1,45 +1,52 @@
-import json
+from collections import defaultdict
 
-from notify import send_ntfy
-from pathlib import Path
 from core import find_slots
+from db import get_active_watches, get_sent_keys, watch_sent
+from notify import send_email
 
-ROOT = Path(__file__).resolve().parent.parent
-CONFIG_PATH = ROOT/"config.json"
-SENT_PATH = ROOT/"seen"/"sent.json"
-SENT_PATH.parent.mkdir(exist_ok=True)
 
-with open(CONFIG_PATH) as f:
-    config = json.load(f)
+def main():
+    watches = get_active_watches()
+    sent = get_sent_keys()
 
-def load_sent():
-    if not SENT_PATH.exists() or SENT_PATH.stat().st_size == 0:
-        return set()
-    with open(SENT_PATH) as f:
-        return {tuple(item) for item in json.load(f)} # a list of lists -> a set of tuples (JSON has no tuples/sets )
+    # email -> list of (watch, date, [new slots])
+    inbox = defaultdict(list)
 
-def save_sent(sent_file):
-    with open(SENT_PATH,"w") as f:
-        return json.dump(sorted(sent_file), f, indent =2) # set of tuples -> sorted list
+    for watch in watches:
+        try:
+            results = find_slots(watch, watch["party_size"])
+        except Exception as e:
+            print(f"[{watch['name']} #{watch['watch_id']}] failed: {e}")
+            continue                       # one broken restaurant must not stop the rest
 
-sent_file = load_sent()
-for watch in config["watch_list"]:
-    try:
-        for d, good_slots in find_slots(watch, config["party_size"]).items():
-            new_slots = [s for s in good_slots if (watch["name"],str(d), s["time"]) not in sent_file]
-            if new_slots: 
-                times = ", ".join(f"{s['time']} ({s['area']})" for s in new_slots)
-                body = (
-                    f"{d}: {times}\n"
-                    f"Duration: {new_slots[0]['duration']}\n"
-                    f"Cancellation: {new_slots[0]['cancellation_policy']}"
-                )
-                send_ntfy(body, title=f"Table at {watch['name']}", priority="high", tags=["fork_and_knife"])
+        for d, slots in results.items():
+            new_slots = [s for s in slots if (watch["watch_id"], d, s["time"]) not in sent]               # TODO: keep only slots whose (watch_id, d, time) is NOT in sent
+            if new_slots:
+                inbox[watch["email"]].append((watch, d, new_slots))
 
-                for s in new_slots: # store new_slots into sent_file after POST to ntfy succesfully
-                    sent_file.add((watch["name"], str(d), s["time"]))
-    
-    except Exception as e:
-        print(f"[{watch['name']}] failed: {e}")   
+    for email, found in inbox.items():
+        lines =[]
+        for watch, d, slots in found:
+            times = ", ".join(s["time"] for s in slots)
+            lines.append(f'{watch["name"]} \n {d} : {times} for {watch["party_size"]} people')   # TODO: one line like "Noto — 2026-12-05 — party of 2: 19:30, 20:00"
+            
+        body = "\n".join(lines)
+        count = sum(len(slots) for watch, d, slots in found)
+        subject = f"🍽 {count} new table(s) found"
 
-save_sent(sent_file)
+        
+        try:
+            send_email(to = email, subject = subject, body = body)
+        except Exception as e:
+            print(f"Email to {email} failed: {e}")
+            continue            
+
+        for watch, d, slots in found:                  # ← only reached if the email worked
+            for s in slots:
+                watch_sent(watch["watch_id"], d, s["time"])
+
+    print(f"Checked {len(watches)} watches, emailed {len(inbox)} people.")
+
+
+if __name__ == "__main__":
+    main()
