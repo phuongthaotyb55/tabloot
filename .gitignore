@@ -5,3 +5,5 @@ __pycache__
 seen/
 sent.json
 bot.log
+gunicorn
+flask-wtf
