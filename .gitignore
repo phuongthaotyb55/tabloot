@@ -7,3 +7,4 @@ sent.json
 bot.log
 gunicorn
 flask-wtf
+db/*.csv
