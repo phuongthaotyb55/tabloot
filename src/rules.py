@@ -9,7 +9,7 @@ def in_window(slots, start, end):
 def next_target_day(target_day, weeks_ahead, today= None):
     """Return the next `weeks_ahead` dates that fall on `target_day` (0 = Monday ... 6 = Sunday) starting from today."""
     list_of_target_days = []
-    if today in None:
+    if today is None:
         today = date.today()
     first = today + timedelta(days= (target_day - today.weekday()) %7)
 
