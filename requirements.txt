@@ -4,4 +4,3 @@ psycopg[binary]
 flask
 gunicorn
 flask-wtf
-pandas
