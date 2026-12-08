@@ -1,11 +1,29 @@
-from datetime import date, timedelta
-from flask import Flask, render_template, request, redirect, url_for, flash, session, abort
-from rules import DAYS
-from core import find_slots
-from db import get_venues, get_active_watches, get_user_watches, delete_watch, set_watch_active, add_watch, get_user_by_id, get_user_by_token
 import os
+from datetime import date, timedelta
+
+from flask import (
+    Flask,
+    abort,
+    flash,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 from flask_wtf.csrf import CSRFProtect
 
+from core import find_slots
+from db import (
+    add_watch,
+    delete_watch,
+    get_user_by_id,
+    get_user_by_token,
+    get_user_watches,
+    get_venues,
+    set_watch_active,
+)
+from rules import DAYS
 
 app = Flask(__name__)
 app.secret_key = os.getenv("FLASK_SECRET_KEY")

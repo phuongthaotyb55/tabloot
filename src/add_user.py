@@ -1,6 +1,7 @@
+import os
 import secrets
 import sys
-import os
+
 from db import get_connection
 
 BASE_URL = os.getenv("BASE_URL", "http://127.0.0.1:8000")     

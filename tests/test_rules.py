@@ -1,7 +1,8 @@
-from rules import in_window
-import pytest
 from datetime import date
-from rules import in_window, next_target_day, dates_for
+
+import pytest
+
+from rules import dates_for, in_window, next_target_day
 
 TODAY = date(2026,12,2)
 

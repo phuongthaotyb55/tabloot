@@ -1,5 +1,4 @@
 import app as app_module
-import pytest
 
 
 def test_logged_out_visitor_is_sent_to_no_access(client):

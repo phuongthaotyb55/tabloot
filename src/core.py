@@ -1,5 +1,5 @@
-from platforms import get_slots_sevenrooms, get_slots_nem
-from rules import in_window, dates_for
+from platforms import get_slots_nem, get_slots_sevenrooms
+from rules import dates_for, in_window
 
 
 def get_slots(watch, party_size, d):

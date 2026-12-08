@@ -1,7 +1,10 @@
-from pathlib import Path
-import pandas as pd
-from db import get_connection
 import sys
+from pathlib import Path
+
+import pandas as pd
+
+from db import get_connection
+
 
 def main():
     
