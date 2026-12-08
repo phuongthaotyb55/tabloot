@@ -1,8 +1,8 @@
 import os
-import requests
-from dotenv import load_dotenv
 import smtplib
 from email.message import EmailMessage
+
+from dotenv import load_dotenv
 
 load_dotenv()
 TOPIC = os.getenv("NTFY_TOPIC")

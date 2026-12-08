@@ -1,12 +1,13 @@
-from pathlib import Path
 import json
-from db import get_connection
-import secrets
-from rules import DAYS
-from datetime import date
 import os
+import secrets
+from datetime import date
+from pathlib import Path
+
 from dotenv import load_dotenv
 
+from db import get_connection
+from rules import DAYS
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG_PATH = ROOT/"db"/"seed.json"

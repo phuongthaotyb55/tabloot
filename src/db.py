@@ -1,7 +1,9 @@
 import os
+
 import psycopg
-from psycopg.rows import dict_row
 from dotenv import load_dotenv
+from psycopg.rows import dict_row
+
 from rules import DAYS
 
 load_dotenv()
