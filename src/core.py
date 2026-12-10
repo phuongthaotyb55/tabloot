@@ -1,3 +1,4 @@
+from db import save_snapshot
 from platforms import get_slots_nem, get_slots_sevenrooms
 from rules import dates_for, in_window
 
@@ -16,7 +17,14 @@ def find_slots(watch, party_size):
     Dates with no matching slots are left out."""
     results = {}
     for d in dates_for(watch):
-        good_slots = in_window(get_slots(watch, party_size, d), watch["time_from"], watch["time_to"])
+        all_slots = get_slots(watch, party_size, d)
+
+        try:
+            save_snapshot(watch["venue_id"], d,  party_size, all_slots)
+        except Exception as e:
+            print(f"[{watch['name']} {d}] snapshot failed: {e}")
+     
+        good_slots = in_window(all_slots, watch["time_from"], watch["time_to"])
         if good_slots:
             results[str(d)] = good_slots
     return results
