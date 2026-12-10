@@ -23,6 +23,7 @@ def row_to_watch(row):
         "email":      row["email"],
         "user_name":  row["user_name"],
         "active":     row["active"],
+        "venue_id":   row["venue_id"]
     }
 
 
@@ -53,7 +54,8 @@ def get_active_watches():
                 w.weekday AS days,
                 w.weeks_ahead,
                 v.external_id,
-                w.active
+                w.active,
+                v.id AS venue_id
             FROM watches AS  w 
             LEFT JOIN users AS u 
                 ON w.user_id = u.id 
@@ -200,6 +202,18 @@ def watch_sent(watch_id, slot_date, slot_time):
         )
         return sent_watch.rowcount
 
+def save_snapshot(venue_db_id, slot_date, party_size, slots):
+    if not slots:
+        return 0
+    rows = [(venue_db_id, slot_date, s["time"], party_size) for s in slots]                 
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.executemany(
+        """ 
+            INSERT INTO snapshots (venue_id, slot_date, slot_time, party_size) 
+            VALUES (%s, %s, %s, %s) 
+            """, 
+        rows)
+        return cur.rowcount
 
 #DEV_USER_GMAIL  = os.getenv("DEV_USER_GMAIL")
 # def get_dev_user():
