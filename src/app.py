@@ -94,8 +94,8 @@ def check():
         "dates": [watch_date],
         "time_from": time_from,
         "time_to": time_to,
+        "venue_id": venue["id"]
     }
-
 
     try:
         result = find_slots(watch, party_size)
