@@ -1,4 +1,4 @@
-DROP TABLE IF EXISTS sent, watches, venues, users CASCADE; 
+DROP TABLE IF EXISTS sent, watches, venues, users, snapshots CASCADE; 
 CREATE TABLE users(
     id SERIAL PRIMARY KEY, -- SERIAL: auto incrementing PK
     name TEXT NOT NULL, 
