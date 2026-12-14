@@ -202,18 +202,31 @@ def watch_sent(watch_id, slot_date, slot_time):
         )
         return sent_watch.rowcount
 
-def save_snapshot(venue_db_id, slot_date, party_size, slots):
-    if not slots:
-        return 0
-    rows = [(venue_db_id, slot_date, s["time"], party_size) for s in slots]                 
+    
+def record_check_and_save_snapshot(venue_id, slot_date, party_size, slots, error=None):
+    status = 'error' if error else 'ok'           
+    slot_count = len(slots)      
+
     with get_connection() as conn, conn.cursor() as cur:
-        cur.executemany(
-        """ 
-            INSERT INTO snapshots (venue_id, slot_date, slot_time, party_size) 
-            VALUES (%s, %s, %s, %s) 
-            """, 
-        rows)
-        return cur.rowcount
+        check_id = cur.execute(
+            """
+            INSERT INTO checks (venue_id, slot_date, party_size, status, slot_count, error)
+            VALUES (%s, %s, %s, %s, %s, %s)
+            RETURNING id
+            """,
+            (venue_id, slot_date, party_size, status, slot_count, error),         
+        ).fetchone()["id"]  
+
+        if slots:
+            rows = [(venue_id, slot_date, s["time"], party_size, check_id) for s in slots]    
+            cur.executemany(
+                """
+                INSERT INTO snapshots (venue_id, slot_date, slot_time, party_size, check_id)
+                VALUES (%s, %s, %s, %s, %s)
+                """,
+                rows,
+            )
+    return check_id
 
 #DEV_USER_GMAIL  = os.getenv("DEV_USER_GMAIL")
 # def get_dev_user():
