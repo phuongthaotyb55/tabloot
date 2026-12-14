@@ -1,4 +1,4 @@
-from db import save_snapshot
+from db import record_check_and_save_snapshot
 from platforms import get_slots_nem, get_slots_sevenrooms
 from rules import dates_for, in_window
 
@@ -12,21 +12,28 @@ def get_slots(watch, party_size, d):
     raise ValueError(f"Unknown platform: {watch['platform']}")
 
 
+def log_check(watch, d, party_size, slots, error=None):
+    """Record the API call; never let a logging failure break the check."""
+    try:
+        record_check_and_save_snapshot(watch["venue_id"], d,  party_size, slots, error)                    
+    except Exception as e:
+        print(f"[{watch['name']} {d}] check log failed: {e}")
+
 def find_slots(watch, party_size):
     """Return {date: [slots in the time window]} for every date this watch covers.
     Dates with no matching slots are left out."""
     results = {}
     for d in dates_for(watch):
-        all_slots = get_slots(watch, party_size, d)
-
         try:
-            save_snapshot(watch["venue_id"], d,  party_size, all_slots)
+            all_slots = get_slots(watch, party_size, d)
         except Exception as e:
-            print(f"[{watch['name']} {d}] snapshot failed: {e}")
-     
+            log_check(watch, d,  party_size, [], error=str(e))
+            raise 
+
+        log_check(watch, d, party_size, all_slots)   
+        
         good_slots = in_window(all_slots, watch["time_from"], watch["time_to"])
         if good_slots:
             results[str(d)] = good_slots
     return results
 
-#print(find_slots({"name": "ardfern", "venue_id": "ardfern", "platform": "sevenrooms", "days": "sunday", "weeks_ahead": 2, "from": "10:00", "to": "14:00"}, 2))
