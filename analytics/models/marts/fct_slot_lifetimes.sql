@@ -19,7 +19,7 @@ gap_between_snapshots AS (
 numbered_openings AS (
     SELECT
         gap_between_snapshots.*,
-        SUM(flagged_gap_between_snapshots) OVER(PARTITION BY venue_id, slot_date, slot_time, party_size ORDER BY checked_at ASC) AS opnening_number
+        SUM(flagged_gap_between_snapshots) OVER(PARTITION BY venue_id, slot_date, slot_time, party_size ORDER BY checked_at ASC) AS opening_number
     FROM gap_between_snapshots
 ),
 final AS (
