@@ -1,0 +1,28 @@
+version: 2
+
+models:
+  - name: fct_checks
+    columns:
+      - name: check_id
+        data tests:
+        - unique 
+        - not_null
+
+  - name: mart_venue_daily
+    data_tests:                      
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - venue_id
+              - check_date
+
+  - name: fct_slot_lifetimes
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - venue_id
+              - slot_date
+              - slot_time
+              - party_zise
+              - opening_number
