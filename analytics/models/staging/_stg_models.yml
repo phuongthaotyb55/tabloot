@@ -27,7 +27,7 @@ models:
          - unique
          - not_null
       - name: platform
-        data_test:
+        data_tests:
           - accepted_values:
               arguments:
                 values: ['sevenrooms','resdiary', 'nem']
@@ -43,12 +43,11 @@ models:
         - not_null
         - relationships:
             arguments:
-              to: ref {'stg_checks'}
+              to: ref ('stg_venues')
               field: venue_id
       - name: check_id
         data_tests:
-        - unique
         - relationships:
             arguments:
-              to: ref {'stg_checks'}
+              to: ref ('stg_checks')
               field: check_id

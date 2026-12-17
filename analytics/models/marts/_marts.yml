@@ -4,7 +4,7 @@ models:
   - name: fct_checks
     columns:
       - name: check_id
-        data tests:
+        data_tests:
         - unique 
         - not_null
 
@@ -24,5 +24,5 @@ models:
               - venue_id
               - slot_date
               - slot_time
-              - party_zise
+              - party_size
               - opening_number

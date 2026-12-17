@@ -28,7 +28,7 @@ final AS (
         slot_date,
         slot_time,
         party_size,
-        opnening_number,
+        opening_number,
         MIN(checked_at) AS opened_at,
         MAX(checked_at)  AS last_seen_at,
         ROUND(EXTRACT(EPOCH FROM MAX(checked_at) - MIN(checked_at))/60, 2) AS open_minutes,
@@ -40,7 +40,7 @@ final AS (
         slot_date,
         slot_time,
         party_size,
-        opnening_number
+        opening_number
 )
 
 SELECT *
