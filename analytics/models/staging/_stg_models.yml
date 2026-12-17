@@ -1,0 +1,53 @@
+version: 2
+
+models:
+  - name: stg_checks
+    columns:
+      - name: check_id
+        data_tests:
+          - unique
+          - not_null
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['ok', 'error']
+      - name: venue_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_venues')
+                field: venue_id
+
+  - name: stg_venues
+    columns:
+      - name: venue_id
+        data_tests:
+         - unique
+         - not_null
+      - name: platform
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['sevenrooms','resdiary', 'nem']
+      
+  - name: stg_snapshots
+    columns:
+      - name: snapshot_id
+        data_tests:
+        - unique
+        - not_null
+      - name: venue_id
+        data_tests:
+        - not_null
+        - relationships:
+            arguments:
+              to: ref ('stg_venues')
+              field: venue_id
+      - name: check_id
+        data_tests:
+        - relationships:
+            arguments:
+              to: ref ('stg_checks')
+              field: check_id

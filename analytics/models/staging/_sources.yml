@@ -1,0 +1,11 @@
+version: 2
+
+sources:
+  - name: tabloot
+    schema: public
+    tables:
+      - name: checks
+      - name: snapshots
+      - name: venues
+      - name: watches
+      - name: sent
