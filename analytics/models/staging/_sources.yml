@@ -5,7 +5,15 @@ sources:
     schema: public
     tables:
       - name: checks
+        config:
+          loaded_at_field: checked_at
+          freshness:
+            warn_after: {count: 12, period: hour}
       - name: snapshots
+        config:
+          loaded_at_field: time_checked
+          freshness:
+            warn_after: {count: 12, period: hour}
       - name: venues
       - name: watches
       - name: sent
