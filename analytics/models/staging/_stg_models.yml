@@ -2,6 +2,7 @@ version: 2
 
 models:
   - name: stg_checks
+    description: "One row per API check (venue_id, slot_date, party size), including errors."
     columns:
       - name: check_id
         data_tests:
@@ -21,6 +22,7 @@ models:
                 field: venue_id
 
   - name: stg_venues
+    description: "One row per venue."
     columns:
       - name: venue_id
         data_tests:
@@ -33,6 +35,7 @@ models:
                 values: ['sevenrooms','resdiary', 'nem']
       
   - name: stg_snapshots
+    description: "One row per bookable (w/o errors) slot seen in a check. Rows before the check log have no check_id."
     columns:
       - name: snapshot_id
         data_tests:
