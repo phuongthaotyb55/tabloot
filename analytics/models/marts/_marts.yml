@@ -2,6 +2,7 @@ version: 2
 
 models:
   - name: fct_checks
+    description: "One row per API check, joined to venue details, with error and fully-booked flags."
     columns:
       - name: check_id
         data_tests:
@@ -9,6 +10,7 @@ models:
         - not_null
 
   - name: mart_venue_daily
+    description: "One row per venue per GMT day: check counts, error rate and fully-booked rate."
     data_tests:                      
       - dbt_utils.unique_combination_of_columns:
           arguments:
@@ -17,6 +19,10 @@ models:
               - check_date
 
   - name: fct_slot_lifetimes
+    description: >
+      One row per opening of a slot (venue, date, time, party size).
+      A new opening starts only when a successful check did not see the slot;
+      open_minutes includes the overnight pause, when the checker is not running.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
